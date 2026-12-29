@@ -1,0 +1,6 @@
+Nextcloud-Fenster nutzt:
+
+go-mapi 4.1.0 (mapi\AMD64, mapi\x86), unveraendert, LGPL-3.0, Text in mapi\LICENSE.txt
+  Quelltext: https://github.com/marcfargas/go-mapi/tree/v4.1.0
+WebView4Delphi, MIT, (c) Salvador Diaz Fau - https://github.com/salvadordf/WebView4Delphi
+WebView2Loader.dll, Microsoft Edge WebView2 SDK

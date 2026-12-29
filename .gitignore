@@ -1,0 +1,6 @@
+bin/
+lib/
+vendor/
+*.res
+*.lps
+dist/
