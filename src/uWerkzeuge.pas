@@ -23,6 +23,12 @@ function FindeWerkzeug(const Liste: TWerkzeuge; const Name: string): Integer;
 function StartNamen(Zeilen: TStrings): TStringArray;
 function FreierPlatz(const Name: string; Belegt: TStrings): string;
 function DatenOrdner(const ExeOrdner, ProfilBasis: string; NebenDerExe: Boolean): string;
+function Umzug(const Alt, Neu: string): string;
+procedure SchreibeListe(const Werkzeuge: TWerkzeuge; const Start: array of string; Autostart: Boolean; Ziel: TStrings);
+function AutostartGewollt(Zeilen: TStrings): Boolean;
+function EintragFehler(const Werkzeuge: TWerkzeuge): string;
+function NextcloudAdresse(const Werkzeuge: TWerkzeuge): string;
+procedure Umbasieren(var Werkzeuge: TWerkzeuge; const Alt, Neu: string);
 function PlatzText(const P: TPlatz): string;
 function PlatzAus(const Text: string; out P: TPlatz): Boolean;
 
@@ -145,7 +151,82 @@ begin
   if NebenDerExe then
     Result := ExeOrdner + 'daten' + PathDelim
   else
-    Result := IncludeTrailingPathDelimiter(ProfilBasis) + 'NextcloudFenster' + PathDelim;
+    Result := IncludeTrailingPathDelimiter(ProfilBasis) + 'NCArbeitsplatz' + PathDelim;
+end;
+
+function Umzug(const Alt, Neu: string): string;
+begin
+  // Laesst sich der alte Ordner nicht umbenennen (Programm laeuft noch), wird er weiter benutzt.
+  if not DirectoryExists(Neu) and DirectoryExists(Alt)
+    and not RenameFile(ExcludeTrailingPathDelimiter(Alt), ExcludeTrailingPathDelimiter(Neu)) then
+    Result := Alt
+  else
+    Result := Neu;
+end;
+
+procedure SchreibeListe(const Werkzeuge: TWerkzeuge; const Start: array of string; Autostart: Boolean; Ziel: TStrings);
+var
+  w: TWerkzeug;
+  s, Namen: string;
+begin
+  Namen := '';
+  for s in Start do
+  begin
+    if Namen <> '' then Namen := Namen + ',';
+    Namen := Namen + s;
+  end;
+  Ziel.Clear;
+  Ziel.Add('# Ein Werkzeug je Zeile: Name=Adresse. Bearbeiten ueber "Einstellungen".');
+  Ziel.Add('Start=' + Namen);
+  if not Autostart then Ziel.Add('Autostart=Nein');
+  for w in Werkzeuge do Ziel.Add(w.Name + '=' + w.Adresse);
+end;
+
+function AutostartGewollt(Zeilen: TStrings): Boolean;
+var
+  i: Integer;
+begin
+  for i := 0 to Zeilen.Count - 1 do
+    if SameText(StringReplace(Zeilen[i], ' ', '', [rfReplaceAll]), 'Autostart=Nein') then Exit(False);
+  Result := True;
+end;
+
+function EintragFehler(const Werkzeuge: TWerkzeuge): string;
+var
+  i: Integer;
+  n: string;
+begin
+  if Length(Werkzeuge) = 0 then Exit('Mindestens ein Eintrag ist noetig.');
+  for i := 0 to High(Werkzeuge) do
+  begin
+    n := Werkzeuge[i].Name;
+    if (n = '') or (n <> Trim(n)) or (Pos('=', n) > 0) or (Pos(',', n) > 0) or (n[1] = '#')
+      or SameText(n, 'Start') or SameText(n, 'Autostart') or SameText(n, 'Arbeitsplatz') then
+      Exit('Ungueltiger Name in Zeile ' + IntToStr(i + 1) + ': "' + n + '"');
+    if FindeWerkzeug(Werkzeuge, n) <> i then Exit('Der Name "' + n + '" kommt doppelt vor.');
+    if not IstWeb(Werkzeuge[i].Adresse) then Exit('Bei "' + n + '" fehlt eine Adresse mit https://.');
+  end;
+  Result := '';
+end;
+
+function NextcloudAdresse(const Werkzeuge: TWerkzeuge): string;
+var
+  i: Integer;
+begin
+  if Length(Werkzeuge) = 0 then Exit('');
+  i := FindeWerkzeug(Werkzeuge, 'Mail');
+  if i < 0 then i := 0;
+  Result := BasisAus(Werkzeuge[i].Adresse);
+end;
+
+procedure Umbasieren(var Werkzeuge: TWerkzeuge; const Alt, Neu: string);
+var
+  i: Integer;
+begin
+  if (Alt = '') or (Neu = '') then Exit;
+  for i := 0 to High(Werkzeuge) do
+    if Pos(Alt + '/', Werkzeuge[i].Adresse) = 1 then
+      Werkzeuge[i].Adresse := Neu + Copy(Werkzeuge[i].Adresse, Length(Alt) + 1, MaxInt);
 end;
 
 end.

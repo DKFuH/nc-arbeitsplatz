@@ -9,11 +9,9 @@ Prototyp, ohne Gewähr. Kein offizielles Nextcloud-Projekt.
 
 - Mail, Kalender, Deck, Tasks (oder andere Seiten) als beliebig viele eigene Fenster, mit einer gemeinsamen Anmeldung
 - Hauptfenster mit Seitenleiste, liegt nach dem Schließen im Tray
-- `Start=Mail,Kalender` in der Werkzeugliste öffnet diese Fenster beim Programmstart
+- Gewählte Fenster öffnen sich beim Programmstart
 - jedes Fenster merkt sich Monitor, Größe und Maximiert-Zustand
 - Simple MAPI: „Senden“ in einem Windows-Programm öffnet das Schreibfenster von Nextcloud Mail mit Empfänger, Betreff, Text und Anhängen. Gesendet wird erst per Klick.
-
-Intern und im Installer heißt das Programm noch „Nextcloud-Fenster“.
 
 ## Bauen
 
@@ -25,12 +23,13 @@ Benötigt: Windows 10/11 mit WebView2-Runtime, Lazarus 4.8 (FPC 3.2.2) unter `C:
    [go-mapi 4.1.0](https://github.com/marcfargas/go-mapi/releases/tag/v4.1.0). Das MSI nur entpacken
    (`msiexec /a go-mapi-4.1.0-x64.msi /qn TARGETDIR=C:\tmp\gomapi`), `AMD64\go-mapi.dll` und `x86\go-mapi.dll`
    nach `vendor\go-mapi\AMD64` und `vendor\go-mapi\x86` kopieren, die LGPL-Lizenz von go-mapi als `vendor\go-mapi\LICENSE.txt`.
-4. `installer\bauen.ps1` erzeugt `dist\NextcloudFenster-Setup-*.exe`
+4. `installer\bauen.ps1` erzeugt `dist\NCArbeitsplatz-Setup-*.exe`
 
 ## Benutzen
 
-Beim ersten Start fragt das Programm nach der Nextcloud-Adresse. Die Werkzeugliste (`Name=Adresse`) öffnet der Knopf „Liste ...“.
-Installiert liegen Anmeldung und Einstellungen in `%LOCALAPPDATA%\NextcloudFenster`, bei der selbst gebauten Kopie
+Beim ersten Start fragt das Programm nach der Nextcloud-Adresse. Der Installer fragt die Adresse auf Wunsch vorab ab (`/ADRESSE=` bei stiller Installation).
+Über „Einstellungen“ bearbeitet man Menüpunkte, Reihenfolge, Startfenster und Autostart.
+Installiert liegen Anmeldung und Einstellungen in `%LOCALAPPDATA%\NCArbeitsplatz`, bei der selbst gebauten Kopie
 in `bin\daten`, falls es den Ordner gibt.
 
 ## Grenzen

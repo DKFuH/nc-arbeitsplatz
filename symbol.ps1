@@ -1,4 +1,4 @@
-# Zeichnet NextcloudFenster.ico (eigenes Motiv: zwei Fenster). Lauf mit: powershell -File symbol.ps1
+# Zeichnet NCArbeitsplatz.ico (eigenes Motiv: zwei Fenster). Lauf mit: powershell -File symbol.ps1
 Add-Type -AssemblyName System.Drawing
 
 function New-Rund([single]$x, [single]$y, [single]$w, [single]$h, [single]$r) {
@@ -56,4 +56,4 @@ foreach ($e in $bilder) {
     $ab += $e.Daten.Length
 }
 foreach ($e in $bilder) { $w.Write([byte[]]$e.Daten) }
-[System.IO.File]::WriteAllBytes((Join-Path $PSScriptRoot 'NextcloudFenster.ico'), $aus.ToArray())
+[System.IO.File]::WriteAllBytes((Join-Path $PSScriptRoot 'NCArbeitsplatz.ico'), $aus.ToArray())

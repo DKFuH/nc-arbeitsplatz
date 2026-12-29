@@ -1,4 +1,4 @@
-Nextcloud-Fenster nutzt:
+NC Arbeitsplatz nutzt:
 
 go-mapi 4.1.0 (mapi\AMD64, mapi\x86), unveraendert, LGPL-3.0, Text in mapi\LICENSE.txt
   Quelltext: https://github.com/marcfargas/go-mapi/tree/v4.1.0

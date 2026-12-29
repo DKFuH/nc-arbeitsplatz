@@ -4,7 +4,7 @@
     <Version Value="12"/>
     <General>
       <SessionStorage Value="InProjectDir"/>
-      <Title Value="NextcloudFenster"/>
+      <Title Value="NCArbeitsplatz"/>
       <ResourceType Value="res"/>
       <Icon Value="0"/>
       <UseXPManifest Value="True"/>
@@ -17,12 +17,12 @@
       <Item2><PackageName Value="FCL"/></Item2>
     </RequiredPackages>
     <Units Count="1">
-      <Unit0><Filename Value="NextcloudFenster.lpr"/><IsPartOfProject Value="True"/></Unit0>
+      <Unit0><Filename Value="NCArbeitsplatz.lpr"/><IsPartOfProject Value="True"/></Unit0>
     </Units>
   </ProjectOptions>
   <CompilerOptions>
     <Version Value="11"/>
-    <Target><Filename Value="bin\NextcloudFenster"/></Target>
+    <Target><Filename Value="bin\NCArbeitsplatz"/></Target>
     <SearchPaths>
       <IncludeFiles Value="vendor\WebView4Delphi\source;$(ProjOutDir)"/>
       <OtherUnitFiles Value="src;vendor\WebView4Delphi\source"/>

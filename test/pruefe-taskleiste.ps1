@@ -24,7 +24,7 @@ public static class Tl {
   }
 }
 '@
-$p = Get-Process NextcloudFenster -ErrorAction SilentlyContinue | Select-Object -First 1
+$p = Get-Process NCArbeitsplatz -ErrorAction SilentlyContinue | Select-Object -First 1
 if (-not $p) { 'Programm laeuft nicht'; exit 2 }
 $r = [Tl]::Pruefe($p.Id); $r
 if (-not $r -or $r -match 'FEHLT') { exit 1 }

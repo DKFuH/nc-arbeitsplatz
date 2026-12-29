@@ -8,7 +8,7 @@ if ($LASTEXITCODE) { exit 1 }
 & C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe -B -Fusrc -FEbin -FUlib test\testbridge.lpr | Out-Null
 & .\bin\testbridge.exe --all --format=plain
 if ($LASTEXITCODE) { exit 1 }
-& C:\lazarus\lazbuild.exe NextcloudFenster.lpi
+& C:\lazarus\lazbuild.exe NCArbeitsplatz.lpi
 if ($LASTEXITCODE) { exit 1 }
 # Ein laufendes Programm sperrt die DLL; sie aendert sich nicht.
 if (-not (Test-Path bin\WebView2Loader.dll)) { Copy-Item vendor\WebView4Delphi\bin64\WebView2Loader.dll bin }

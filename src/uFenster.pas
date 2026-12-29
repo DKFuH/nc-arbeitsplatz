@@ -54,6 +54,12 @@ type
 procedure ZeigeHauptfenster(const Werkzeuge: TWerkzeuge; const ListenDatei: string);
 // True, solange ein Fenster seine erste Seite noch laedt.
 function LaedtNoch: Boolean;
+// Entfernt das Hauptfenster, damit es mit neuer Liste entsteht; True, wenn es sichtbar war.
+function SchliesseHauptfenster: Boolean;
+
+var
+  BeiEinstellungen: TNotifyEvent;
+
 // Vor dem Beenden: Lage aller Fenster sichern.
 procedure SpeicherePlaetze;
 
@@ -76,6 +82,16 @@ begin
   SetForegroundWindow(Haupt.Handle);
   // WebView2 zeichnet nach dem Wiedereinblenden sonst nicht sicher neu.
   if Haupt.FAktiv >= 0 then Haupt.FAnsichten[Haupt.FAktiv].Flaeche.UpdateSize;
+end;
+
+function SchliesseHauptfenster: Boolean;
+begin
+  Result := (Haupt <> nil) and Haupt.Visible;
+  if Haupt = nil then Exit;
+  Haupt.MerkePlatz(nil);
+  Haupt.Hide;
+  Haupt.Release;
+  Haupt := nil;
 end;
 
 function LaedtNoch: Boolean;
@@ -221,7 +237,7 @@ begin
       FSeitenKnoepfe[i].Tag := i;
       FSeitenKnoepfe[i].Top := i * FSeitenKnoepfe[i].Height;
     end;
-    NeuerKnopf(Seite, 'Liste ...', 'Werkzeugliste bearbeiten; das Hauptfenster uebernimmt sie nach einem Neustart', 0,
+    NeuerKnopf(Seite, 'Einstellungen', 'Menuepunkte, Startfenster und Autostart', 0,
       alBottom, @ListeKlick);
   end;
 
@@ -378,7 +394,7 @@ end;
 
 procedure TWerkzeugFenster.ListeKlick(Sender: TObject);
 begin
-  OpenDocument(Liste);
+  if Assigned(BeiEinstellungen) then BeiEinstellungen(Self);
 end;
 
 procedure TWerkzeugFenster.Geschlossen(Sender: TObject; var Aktion: TCloseAction);
