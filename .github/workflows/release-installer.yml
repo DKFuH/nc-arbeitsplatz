@@ -33,9 +33,17 @@ jobs:
         shell: pwsh
         run: |
           $installer = Join-Path $env:RUNNER_TEMP 'lazarus-4.8-fpc-3.2.2-win64.exe'
-          $uri = 'https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe/download'
-          Invoke-WebRequest -Uri $uri -OutFile $installer
-          $process = Start-Process -FilePath $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/DIR=C:\lazarus' -Wait -PassThru
+          $pfad = 'project/lazarus/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe'
+          $erwartet = 'ED25EE171D55E23CF14E0633159FDD2325EFBA56E186F8AB817AD3BF97D267D7'
+          $verifiziert = $false
+          foreach ($hostName in @('downloads.sourceforge.net', 'netix.dl.sourceforge.net', 'phoenixnap.dl.sourceforge.net')) {
+            $uri = "https://$hostName/$pfad`?viasf=1"
+            & curl.exe --fail --location --retry 3 --max-time 300 --output $installer $uri
+            if ($LASTEXITCODE -ne 0) { continue }
+            if ((Get-FileHash $installer -Algorithm SHA256).Hash -eq $erwartet) { $verifiziert = $true; break }
+          }
+          if (-not $verifiziert) { throw 'Kein Lazarus-Mirror lieferte die veröffentlichte Prüfsumme.' }
+          $process = Start-Process -FilePath $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/SP-', '/DIR=C:\lazarus' -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Lazarus-Installation fehlgeschlagen: $($process.ExitCode)" }
           if (-not (Test-Path 'C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe')) { throw 'FPC wurde nicht unter C:\lazarus gefunden.' }
 
