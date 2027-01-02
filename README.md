@@ -23,8 +23,9 @@ Benötigt: Windows 10/11 mit WebView2-Runtime, Lazarus 4.8 (FPC 3.2.2) unter `C:
 2. `build.ps1` baut Tests und Programm nach `bin\`
 3. Für den Installer: Inno Setup 7 (pro Benutzer installiert) und die DLLs aus
    [go-mapi 4.1.0](https://github.com/marcfargas/go-mapi/releases/tag/v4.1.0). Das MSI nur entpacken
-   (`msiexec /a go-mapi-4.1.0-x64.msi /qn TARGETDIR=C:\tmp\gomapi`), `AMD64\go-mapi.dll` und `x86\go-mapi.dll`
-   nach `vendor\go-mapi\AMD64` und `vendor\go-mapi\x86` kopieren, die LGPL-Lizenz von go-mapi als `vendor\go-mapi\LICENSE.txt`.
+   (`msiexec /a go-mapi-4.1.0-x64.msi /qn TARGETDIR=C:\tmp\gomapi`), `go-mapi.dll` aus den AMD64- und x86-Unterordnern
+   unter `Program Files\go-mapi\interceptor\4.1.0` nach `vendor\go-mapi\AMD64` und `vendor\go-mapi\x86` kopieren,
+   die LGPL-Lizenz von go-mapi als `vendor\go-mapi\LICENSE.txt`.
 4. `installer\bauen.ps1` erzeugt `dist\NCArbeitsplatz-Setup-*.exe`
 
 Versions-Tags im Format `X.Y.Z` oder `vX.Y.Z` starten den Windows-Build in GitHub Actions und veröffentlichen den fertigen Installer

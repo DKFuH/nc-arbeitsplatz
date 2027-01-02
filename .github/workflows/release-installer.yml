@@ -60,9 +60,13 @@ jobs:
           if ($sha256 -ne '261cd43697026befae64391fca200525402fc94d54ea0fabcd9189dcbdbe7aa3') { throw 'go-mapi-MSI-Prüfsumme stimmt nicht.' }
           $process = Start-Process -FilePath msiexec.exe -ArgumentList @('/a', $msi, '/qn', "TARGETDIR=$ziel") -Wait -PassThru
           if ($process.ExitCode -ne 0) { throw "Entpacken von go-mapi fehlgeschlagen: $($process.ExitCode)" }
+          $dlls = Get-ChildItem -Path $ziel -Filter 'go-mapi.dll' -File -Recurse
+          $amd64 = $dlls | Where-Object { $_.Directory.Name -eq 'AMD64' } | Select-Object -First 1
+          $x86 = $dlls | Where-Object { $_.Directory.Name -eq 'x86' } | Select-Object -First 1
+          if (-not $amd64 -or -not $x86) { throw 'go-mapi-DLLs für AMD64 und x86 wurden im MSI nicht gefunden.' }
           New-Item -ItemType Directory -Force 'vendor/go-mapi/AMD64', 'vendor/go-mapi/x86' | Out-Null
-          Copy-Item (Join-Path $ziel 'AMD64/go-mapi.dll') 'vendor/go-mapi/AMD64/go-mapi.dll'
-          Copy-Item (Join-Path $ziel 'x86/go-mapi.dll') 'vendor/go-mapi/x86/go-mapi.dll'
+          Copy-Item $amd64.FullName 'vendor/go-mapi/AMD64/go-mapi.dll'
+          Copy-Item $x86.FullName 'vendor/go-mapi/x86/go-mapi.dll'
           Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/marcfargas/go-mapi/v4.1.0/LICENSE' -OutFile 'vendor/go-mapi/LICENSE.txt'
 
       - name: Installer bauen und veröffentlichen
