@@ -15,6 +15,8 @@ Prototyp, ohne Gewähr. Kein offizielles Nextcloud-Projekt.
 
 ## Bauen
 
+Nach dem ersten Versions-Tag gibt es den fertigen Windows-Installer unter [Releases](https://github.com/DKFuH/nc-arbeitsplatz/releases/latest).
+
 Benötigt: Windows 10/11 mit WebView2-Runtime, Lazarus 4.8 (FPC 3.2.2) unter `C:\lazarus`.
 
 1. `git clone https://github.com/salvadordf/WebView4Delphi vendor\WebView4Delphi` (getestet mit Stand 6b808de)
@@ -24,6 +26,9 @@ Benötigt: Windows 10/11 mit WebView2-Runtime, Lazarus 4.8 (FPC 3.2.2) unter `C:
    (`msiexec /a go-mapi-4.1.0-x64.msi /qn TARGETDIR=C:\tmp\gomapi`), `AMD64\go-mapi.dll` und `x86\go-mapi.dll`
    nach `vendor\go-mapi\AMD64` und `vendor\go-mapi\x86` kopieren, die LGPL-Lizenz von go-mapi als `vendor\go-mapi\LICENSE.txt`.
 4. `installer\bauen.ps1` erzeugt `dist\NCArbeitsplatz-Setup-*.exe`
+
+Versions-Tags im Format `X.Y.Z` oder `vX.Y.Z` starten den Windows-Build in GitHub Actions und veröffentlichen den fertigen Installer
+als Download in einem GitHub Release. Lazarus, WebView4Delphi und go-mapi werden dafür automatisch bereitgestellt.
 
 ## Benutzen
 

@@ -1,6 +1,8 @@
 ﻿; Installer für alle Benutzer. Bauen: installer\bauen.ps1
 #define Name "NC Arbeitsplatz"
+#ifndef Version
 #define Version "0.2.0"
+#endif
 #define Exe "NCArbeitsplatz.exe"
 
 [Setup]

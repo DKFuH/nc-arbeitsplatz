@@ -1,0 +1,80 @@
+name: Installer veröffentlichen
+
+on:
+  push:
+    tags:
+      - "v*"
+      - "[0-9]*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release-Tag, z. B. 0.0.1
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  installer:
+    runs-on: windows-2022
+    steps:
+      - name: Quellcode auschecken
+        uses: actions/checkout@v4
+
+      - name: WebView4Delphi auschecken
+        uses: actions/checkout@v4
+        with:
+          repository: salvadordf/WebView4Delphi
+          ref: 6b808de1bac1dec742d829f5699adb28700649e9
+          path: vendor/WebView4Delphi
+
+      - name: Lazarus 4.8 installieren
+        shell: pwsh
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'lazarus-4.8-fpc-3.2.2-win64.exe'
+          $uri = 'https://sourceforge.net/projects/lazarus/files/Lazarus%20Windows%2064%20bits/Lazarus%204.8/lazarus-4.8-fpc-3.2.2-win64.exe/download'
+          Invoke-WebRequest -Uri $uri -OutFile $installer
+          $process = Start-Process -FilePath $installer -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/DIR=C:\lazarus' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Lazarus-Installation fehlgeschlagen: $($process.ExitCode)" }
+          if (-not (Test-Path 'C:\lazarus\fpc\3.2.2\bin\x86_64-win64\fpc.exe')) { throw 'FPC wurde nicht unter C:\lazarus gefunden.' }
+
+      - name: Inno Setup installieren
+        run: choco install innosetup --yes --no-progress
+
+      - name: go-mapi-Abhängigkeiten bereitstellen
+        shell: pwsh
+        run: |
+          $msi = Join-Path $env:RUNNER_TEMP 'go-mapi-4.1.0-x64.msi'
+          $ziel = Join-Path $env:RUNNER_TEMP 'go-mapi'
+          Invoke-WebRequest -Uri 'https://github.com/marcfargas/go-mapi/releases/download/v4.1.0/go-mapi-4.1.0-x64.msi' -OutFile $msi
+          $sha256 = (Get-FileHash -Path $msi -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($sha256 -ne '261cd43697026befae64391fca200525402fc94d54ea0fabcd9189dcbdbe7aa3') { throw 'go-mapi-MSI-Prüfsumme stimmt nicht.' }
+          $process = Start-Process -FilePath msiexec.exe -ArgumentList @('/a', $msi, '/qn', "TARGETDIR=$ziel") -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Entpacken von go-mapi fehlgeschlagen: $($process.ExitCode)" }
+          New-Item -ItemType Directory -Force 'vendor/go-mapi/AMD64', 'vendor/go-mapi/x86' | Out-Null
+          Copy-Item (Join-Path $ziel 'AMD64/go-mapi.dll') 'vendor/go-mapi/AMD64/go-mapi.dll'
+          Copy-Item (Join-Path $ziel 'x86/go-mapi.dll') 'vendor/go-mapi/x86/go-mapi.dll'
+          Invoke-WebRequest -Uri 'https://raw.githubusercontent.com/marcfargas/go-mapi/v4.1.0/LICENSE' -OutFile 'vendor/go-mapi/LICENSE.txt'
+
+      - name: Installer bauen und veröffentlichen
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          $tag = if ($env:RELEASE_TAG) { $env:RELEASE_TAG } else { $env:GITHUB_REF_NAME }
+          if ($tag -notmatch '^v?(\d+\.\d+\.\d+)$') { throw "Unerwartetes Versions-Tag: $tag (erwartet wird X.Y.Z oder vX.Y.Z)" }
+          $version = $Matches[1]
+          $env:APP_VERSION = $version
+          & '.\installer\bauen.ps1'
+          if ($LASTEXITCODE -ne 0) { throw "Installer-Bau fehlgeschlagen: $LASTEXITCODE" }
+          $asset = Get-ChildItem 'dist/NCArbeitsplatz-Setup-*.exe' | Select-Object -First 1
+          if (-not $asset) { throw 'Der Installer wurde nicht erzeugt.' }
+          gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag $asset.FullName --repo $env:GITHUB_REPOSITORY --clobber
+          } else {
+            gh release create $tag $asset.FullName --repo $env:GITHUB_REPOSITORY --title "NC Arbeitsplatz $version" --generate-notes
+          }
+          if ($LASTEXITCODE -ne 0) { throw "GitHub Release konnte nicht aktualisiert werden: $LASTEXITCODE" }
